@@ -1,49 +1,22 @@
-# RO GALON - Sistem Informasi Depot Air Minum Isi Ulang
+# Project UAS Pemrograman WEB
 
-Aplikasi web pengelolaan pemesanan dan operasional depot air minum isi ulang **RO GALON** menggunakan **PHP Native (PDO)** dan **MySQL/MariaDB**, **100% Tanpa JavaScript**, dengan tampilan bergaya **Portal SIAKAD** lebar penuh.
+**Sistem Informasi - E 2025**  
+**Kelompok 3**
 
----
+- Glen Harf (05301425097)
+- Mohamad Lutfi Ibrahim (05301425111)
+- Jesyka Fadilah Mahmud (05301425101)
+- Rivaldi A. Sangaji (05301425113)
 
-## Struktur File Ringkas (`21` File)
+Web App sistem informasi depot air minum isi ulang untuk usaha **RO GALON**.
 
-```text
-ro-galoon/
-├── config/
-│   └── database.php          # Koneksi PDO ke db_ro_galon
-├── includes/
-│   ├── auth.php              # Session, CSP tanpa JS, pembatasan role, & CSRF
-│   ├── functions.php         # Helper query q(), escape XSS e(), kode harian RG-001
-│   ├── header.php            # Topbar & Sidebar Portal SIAKAD per role
-│   └── footer.php            # Footer halaman
-├── assets/css/
-│   └── style.css             # Tema Portal SIAKAD lebar penuh & mode cetak PDF
-├── public/                   # Halaman Pelanggan (Tanpa Login)
-│   ├── index.php             # Beranda, ringkasan antrian, & daftar harga
-│   ├── pesan.php             # Form pemesanan 1 halaman (Gratis Ongkir)
-│   └── monitoring.php        # Papan antrian 3 kolom & pencarian kode RG-001
-├── auth/
-│   ├── login.php             # Login Admin & Karyawan
-│   └── logout.php            # Logout via POST + CSRF
-├── admin/                    # Halaman Khusus Admin
-│   ├── dashboard.php         # Ringkasan + Grafik Garis SVG + Users
-│   ├── users_form.php        # Tambah / Edit User & Karyawan
-│   ├── transaksi.php         # Riwayat Transaksi + Tab Kelola Galon
-│   ├── transaksi_form.php    # Tambah / Edit Transaksi
-│   ├── galon_form.php        # Tambah / Edit Ukuran & Harga Galon
-│   └── cetak_transaksi.php   # Cetak laporan hasil penjualan PDF (Ctrl + P)
-├── karyawan/
-│   ├── dashboard.php         # Toggle Siap Antar + 1 tabel tugas gabungan
-│   └── cetak_struk.php       # Cetak struk antrian & pelanggan sebelum pengantaran
-├── index.php                 # Pengarah utama ke public/index.php
-├── setup.php                 # Pendaftaran akun Admin pertama
-└── database.sql              # Skema 4 tabel berelasi + 4 ukuran galon
-```
+## Spesifikasi Web
 
----
-
-## Cara Menjalankan di XAMPP
-
-1. Aktifkan **Apache** dan **MySQL** di **XAMPP Control Panel**.
-2. Buka `http://localhost/phpmyadmin`, pilih tab **Import**, lalu import file `database.sql`.
-3. Buka `http://localhost/ro-galoon/setup.php` untuk mendaftarkan **akun Admin pertama**.
-4. Akses portal pelanggan di `http://localhost/ro-galoon/` atau login staf di `http://localhost/ro-galoon/auth/login.php`.
+| Komponen | Keterangan |
+| :--- | :--- |
+| Bahasa Pemrograman | PHP Native (tanpa framework), HTML5, CSS3 (100% Tanpa JavaScript) |
+| Basis Data | MySQL / MariaDB (`db_ro_galon`) dengan 4 tabel berelasi (`tabel_users`, `tabel_pelanggan`, `tabel_galon`, `tabel_transaksi`) |
+| Hak Akses (Role) | 2 Hak Akses: **Admin** dan **Karyawan** (serta akses publik pelanggan tanpa login) |
+| Fitur CRUD | CRUD lengkap (Tambah, Tampil, Ubah, Hapus) pada Data Master & Transaksi Isi Ulang, Grafik Garis SVG Mingguan, Monitoring Antrian 3 Kolom, Cetak Laporan Hasil Penjualan PDF A4, dan Cetak Struk Karyawan |
+| Keamanan | Password Hashing (`password_hash` / `password_verify`), Anti SQL Injection (PDO Prepared Statements), Anti XSS (`htmlspecialchars` & CSP), CSRF Token (`csrf_token`), Session Regenerate ID, dan Validasi Input Server-Side |
+| Antarmuka | Gaya Minimalis modern (CSS murni, tanpa Bootstrap & tanpa JavaScript) |
