@@ -19,18 +19,71 @@ if (is_post()) {
         redirect('auth/login.php');
     }
 
+    // 1. CEK KUNCI SESI (Berlaku meskipun username tidak terdaftar)
+    $maksPercobaan = 3;   // Maksimal 3 kali salah
+    $durasiKunci   = 120; // 2 menit (120 detik)
+
+    if (isset($_SESSION['login_lock_until']) && time() < $_SESSION['login_lock_until']) {
+        $sisaDetik = $_SESSION['login_lock_until'] - time();
+        $menit = floor($sisaDetik / 60);
+        $detik = $sisaDetik % 60;
+        flash('error', "Terlalu banyak percobaan gagal. Coba lagi dalam {$menit} menit {$detik} detik.");
+        redirect('auth/login.php');
+    }
+
     $username = input('username');
     $password = input('password', false);
 
     $akun = q('SELECT * FROM tabel_users WHERE username = ?', [$username])->fetch();
+
+    // 2. CEK KUNCI DATABASE (Jika akun terdaftar)
+    if ($akun && !empty($akun['locked_until']) && strtotime($akun['locked_until']) > time()) {
+        $sisaDetik = strtotime($akun['locked_until']) - time();
+        $menit = floor($sisaDetik / 60);
+        $detik = $sisaDetik % 60;
+        flash('error', "Akun dikunci. Coba lagi dalam {$menit} menit {$detik} detik.");
+        redirect('auth/login.php');
+    }
+
+    // 3. JIKA LOGIN BERHASIL
     if ($akun && password_verify($password, $akun['password'])) {
+        unset($_SESSION['login_attempts'], $_SESSION['login_lock_until']);
+        q('UPDATE tabel_users SET login_attempts = 0, locked_until = NULL WHERE id = ?', [(int) $akun['id']]);
         session_regenerate_id(true);
         $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
         $_SESSION['uid']        = (int) $akun['id'];
         flash('success', 'Selamat datang, ' . $akun['nama_lengkap'] . '.');
         redirect($akun['role'] . '/dashboard.php');
     }
-    flash('error', 'Username atau password salah.');
+
+    // 4. JIKA LOGIN GAGAL (Catat di Session untuk semua input, dan di DB jika akun ada)
+    $_SESSION['login_attempts'] = ($_SESSION['login_attempts'] ?? 0) + 1;
+
+    if ($akun) {
+        $masaKunciSudahHabis = !empty($akun['locked_until']) && strtotime($akun['locked_until']) <= time();
+        $percobaanDb = ($masaKunciSudahHabis ? 0 : (int) $akun['login_attempts']) + 1;
+        if ($percobaanDb >= $maksPercobaan) {
+            q('UPDATE tabel_users SET login_attempts = ?, locked_until = ? WHERE id = ?', [
+                $percobaanDb,
+                date('Y-m-d H:i:s', time() + $durasiKunci),
+                (int) $akun['id'],
+            ]);
+        } else {
+            q('UPDATE tabel_users SET login_attempts = ?, locked_until = NULL WHERE id = ?', [
+                $percobaanDb,
+                (int) $akun['id'],
+            ]);
+        }
+    }
+
+    if ($_SESSION['login_attempts'] >= $maksPercobaan) {
+        $_SESSION['login_lock_until'] = time() + $durasiKunci;
+        unset($_SESSION['login_attempts']);
+        flash('error', 'Terlalu banyak percobaan gagal. Akses login dikunci selama 2 menit.');
+    } else {
+        flash('error', 'Username atau password salah.');
+    }
+
     redirect('auth/login.php');
 }
 
